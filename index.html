@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صوتي - إدارة الديون</title>
+    <style>
+        :root { --primary: #6a1b9a; --bg: #f5f0f9; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+        header { background-color: var(--primary); color: white; text-align: center; padding: 15px; font-size: 1.2rem; font-weight: bold; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; }
+        .container { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
+        
+        /* زر الميكروفون */
+        .mic-container { text-align: center; margin-top: 20px; }
+        .mic-btn { width: 100px; height: 100px; border-radius: 50%; background-color: var(--primary); border: none; color: white; font-size: 40px; cursor: pointer; box-shadow: 0 4px 10px rgba(106, 27, 154, 0.4); transition: transform 0.2s; }
+        .mic-btn.recording { background-color: #d32f2f; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.7); } 70% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(211, 47, 47, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); } }
+        
+        .status-text { margin-top: 15px; font-size: 1rem; color: var(--primary); font-weight: bold; }
+        .text-output { width: 90%; min-height: 80px; background: white; border-radius: 10px; padding: 15px; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 1.1rem; border: 1px solid #ddd; }
+        
+        /* قائمة الديون */
+        .debts-list { width: 90%; margin-top: 30px; }
+        .debt-card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; border-right: 5px solid #d32f2f; }
+        .debt-card.paid { border-right-color: #2e7d32; }
+        .debt-name { font-weight: bold; font-size: 1.1rem; }
+        .debt-amount { color: var(--primary); font-weight: bold; }
+        
+        .save-btn { background-color: #2e7d32; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 10px; display: none; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+    <header>صوتي - سجل ديونك بسهولة</header>
+
+    <div class="container">
+        <div class="mic-container">
+            <button id="micBtn" class="mic-btn">🎙️</button>
+            <div id="statusText" class="status-text">اضغط للتسجيل...</div>
+        </div>
+
+        <div id="textOutput" class="text-output">
+            سيظهر النص الذي تقوله هنا...
+        </div>
+        
+        <button id="saveBtn" class="save-btn" onclick="saveDebt()">حفظ الدين</button>
+
+        <div class="debts-list" id="debtsList">
+            <!-- سيتم إضافة الديون هنا -->
+        </div>
+    </div>
+
+    <script>
+        // 1. إعداد التعرف على الصوت
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let isRecording = false;
+        let currentTranscript = "";
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA'; // يمكن تغييرها إلى ar-SD لدعم اللهجة السودانية إذا توفرت
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                isRecording = true;
+                document.getElementById('micBtn').classList.add('recording');
+                document.getElementById('statusText').innerText = "جاري الاستماع...";
+                document.getElementById('saveBtn').style.display = 'none';
+            };
+
+            recognition.onresult = function(event) {
+                currentTranscript = event.results[0][0].transcript;
+                document.getElementById('textOutput').innerText = currentTranscript;
+                document.getElementById('saveBtn').style.display = 'block'; // إظهار زر الحفظ بعد الانتهاء
+            };
+
+            recognition.onerror = function(event) {
+                document.getElementById('statusText').innerText = "حدث خطأ: " + event.error;
+                stopRecording();
+            };
+
+            recognition.onend = function() {
+                stopRecording();
+            };
+        } else {
+            document.getElementById('statusText').innerText = "متصفحك لا يدعم التعرف على الصوت.";
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            document.getElementById('micBtn').classList.remove('recording');
+            if(document.getElementById('statusText').innerText === "جاري الاستماع...") {
+                document.getElementById('statusText').innerText = "تم التسجيل، اضغط للحفظ";
+            }
+        }
+
+        document.getElementById('micBtn').addEventListener('click', () => {
+            if (!isRecording) {
+                currentTranscript = "";
+                document.getElementById('textOutput').innerText = "";
+                recognition.start();
+            } else {
+                recognition.stop();
+            }
+        });
+
+        // 2. حفظ الدين (مبدئياً في الذاكرة المحلية)
+        let debts = JSON.parse(localStorage.getItem('myDebts')) || [];
+
+        function saveDebt() {
+            if (currentTranscript === "") return;
+            
+            // (لاحقاً سنقوم ببرمجة استخراج الاسم والمبلغ تلقائياً)
+            const newDebt = {
+                id: Date.now(),
+                text: currentTranscript,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+            
+            debts.push(newDebt);
+            localStorage.setItem('myDebts', JSON.stringify(debts));
+            
+            // تصفير الواجهة
+            document.getElementById('textOutput').innerText = "سيظهر النص الذي تقوله هنا...";
+            document.getElementById('saveBtn').style.display = 'none';
+            document.getElementById('statusText').innerText = "تم الحفظ بنجاح!";
+            
+            renderDebts();
+        }
+
+        // 3. عرض الديون المحفوظة
+        function renderDebts() {
+            const list = document.getElementById('debtsList');
+            list.innerHTML = '';
+            
+            // عرض الديون بالترتيب العكسي (الأحدث أولاً)
+            debts.reverse().forEach(debt => {
+                const card = document.createElement('div');
+                card.className = 'debt-card';
+                // تصميم مؤقت، لاحقاً سنستخرج الاسم والمبلغ
+                card.innerHTML = `
+                    <div>
+                        <div class="debt-name">${debt.text}</div>
+                        <div style="font-size: 0.8rem; color: #777;">${debt.date}</div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            debts.reverse(); // إرجاع الترتيب الأصلي للمصفوفة
+        }
+
+        // عرض الديون عند فتح التطبيق
+        renderDebts();
+    </script>
+</body>
+</html>
