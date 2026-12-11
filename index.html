@@ -271,6 +271,7 @@ html
                 
                 let totalD = 0;
                 let totalP = 0;
+                let netDebts = 0; // متغير جديد لصافي الديون
 
                 const filteredDebts = debts.filter(debt => {
                     // حماية ضد البيانات الفارغة
@@ -301,7 +302,8 @@ html
                     list.appendChild(card);
                 });
 
-                document.getElementById('totalDebts').innerText = totalD + " ج.س";
+                netDebts = totalD - totalP; // المعادلة: الديون ناقص السداد
+                document.getElementById('totalDebts').innerText = netDebts + " ج.س";
                 document.getElementById('totalPaid').innerText = totalP + " ج.س";
             } catch (e) {
                 console.error(e);
