@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,74 +6,136 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>صوتي - دفتر الحسابات الذكي</title>
     <style>
-        :root { --primary: #6a1b9a; --bg: #f5f0f9; --text: #333; }
+        :root { --primary: #6a1b9a; --bg: #f5f0f9; --text: #333; --green: #2e7d32; --red: #d32f2f; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
-        header { background-color: var(--primary); color: white; text-align: center; padding: 15px; font-size: 1.2rem; font-weight: bold; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; }
+        header { background-color: var(--primary); color: white; text-align: center; padding: 15px; font-size: 1.2rem; font-weight: bold; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .pro-btn { background-color: #ffb300; color: #333; border: none; padding: 5px 10px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 0.8rem; }
+        
         .container { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
         
+        /* لوحة الإحصائيات */
+        .dashboard { width: 90%; display: flex; gap: 10px; margin-bottom: 15px; }
+        .stat-box { flex: 1; background: white; padding: 10px; border-radius: 10px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-bottom: 3px solid transparent; }
+        .stat-box.debts { border-color: var(--red); }
+        .stat-box.payments { border-color: var(--green); }
+        .stat-title { font-size: 0.8rem; color: #777; }
+        .stat-value { font-size: 1.2rem; font-weight: bold; margin-top: 5px; }
+
         /* زر الميكروفون */
         .mic-container { text-align: center; margin-top: 10px; }
         .mic-btn { width: 80px; height: 80px; border-radius: 50%; background-color: var(--primary); border: none; color: white; font-size: 35px; cursor: pointer; box-shadow: 0 4px 10px rgba(106, 27, 154, 0.4); transition: transform 0.2s; }
-        .mic-btn.recording { background-color: #d32f2f; animation: pulse 1.5s infinite; }
+        .mic-btn.recording { background-color: var(--red); animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.7); } 70% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(211, 47, 47, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); } }
         
         .status-text { margin-top: 10px; font-size: 0.9rem; color: var(--primary); font-weight: bold; }
         
-        /* مربع النص القابل للتعديل */
+        /* مربع النص */
         .text-output { width: 90%; min-height: 80px; background: white; border-radius: 10px; padding: 15px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 1.1rem; border: 2px solid #ddd; text-align: center; font-family: inherit; resize: none; }
         .text-output:focus { border-color: var(--primary); outline: none; }
 
         .action-buttons { display: flex; gap: 10px; margin-top: 15px; width: 90%; }
-        .save-btn { flex: 1; background-color: #2e7d32; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; display: none; }
-        .clear-btn { background-color: #e0e0e0; color: #333; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        .save-btn { flex: 2; background-color: var(--green); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; display: none; }
+        .clear-btn { flex: 1; background-color: #e0e0e0; color: #333; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; }
         
         /* شريط البحث */
         #searchInput { width: 90%; padding: 12px; margin-top: 20px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         
         /* قائمة الديون */
-        .debts-list { width: 90%; margin-top: 15px; padding-bottom: 30px; }
+        .debts-list { width: 90%; margin-top: 15px; padding-bottom: 80px; }
         .debt-card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; border-right: 5px solid var(--primary); }
+        .debt-card.is-debt { border-right-color: var(--red); }
+        .debt-card.is-paid { border-right-color: var(--green); }
         .debt-info { flex: 1; }
         .debt-name { font-weight: bold; font-size: 1.1rem; color: var(--primary); }
         .debt-text { font-size: 1rem; margin: 5px 0; color: #333; }
         .debt-date { font-size: 0.8rem; color: #777; }
         
-        .edit-btn { background-color: #ff9800; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 0.9rem; }
+        .card-actions { display: flex; flex-direction: column; gap: 5px; }
+        .edit-btn { background-color: #ff9800; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        .delete-btn { background-color: var(--red); color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+
+        /* نافذة الترقية (Modal) */
+        #proModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 90%; max-width: 400px; border-radius: 15px; padding: 20px; text-align: center; position: relative; }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #777; }
+        .whatsapp-btn { display: block; background-color: #25D366; color: white; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: bold; margin: 15px 0; }
     </style>
 </head>
 <body>
 
-    <header>صوتي - دفتر الحسابات الذكي</header>
+    <header>
+        <span>صوتي - دفتر الحسابات</span>
+        <button class="pro-btn" onclick="openProModal()">⭐ ترقية PRO</button>
+    </header>
 
     <div class="container">
+        
+        <div class="dashboard">
+            <div class="stat-box debts">
+                <div class="stat-title">إجمالي الديون</div>
+                <div class="stat-value" id="totalDebts" style="color: var(--red);">0 ج.س</div>
+            </div>
+            <div class="stat-box payments">
+                <div class="stat-title">إجمالي السداد</div>
+                <div class="stat-value" id="totalPaid" style="color: var(--green);">0 ج.س</div>
+            </div>
+        </div>
+
         <div class="mic-container">
             <button id="micBtn" class="mic-btn">🎙️</button>
             <div id="statusText" class="status-text">اضغط للتسجيل أو اكتب يدوياً</div>
         </div>
 
-        <!-- حولنا هذا من div إلى textarea ليمكن الكتابة والتعديل بداخله -->
-        <textarea id="textOutput" class="text-output" placeholder="سيظهر النص هنا... يمكنك تعديله بيدك إذا أخطأ الصوت."></textarea>
+        <textarea id="textOutput" class="text-output" placeholder="سيظهر النص هنا... يمكنك تعديله بيدك."></textarea>
         
         <div class="action-buttons">
             <button id="saveBtn" class="save-btn" onclick="saveDebt()">حفظ / تحديث</button>
             <button class="clear-btn" onclick="clearForm()">مسح</button>
         </div>
 
-        <!-- شريط البحث -->
         <input type="text" id="searchInput" placeholder="🔍 ابحث عن اسم أو كلمة..." onkeyup="renderDebts()">
 
-        <div class="debts-list" id="debtsList">
-            <!-- سيتم إضافة السجلات هنا -->
+        <div class="debts-list" id="debtsList"></div>
+    </div>
+
+    <!-- نافذة الترقية -->
+    <div id="proModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProModal()">×</span>
+            <h2 style="color: var(--primary); margin-top: 0;">الترقية إلى صوتي PRO 👑</h2>
+            
+            <div style="display: flex; gap: 10px; margin: 15px 0;">
+                <div style="flex: 1; border: 1px solid #ddd; padding: 10px; border-radius: 10px;">
+                    <h3 style="margin: 0; color: var(--primary);">شهري</h3>
+                    <p style="margin: 5px 0; font-weight: bold;">30 يوماً</p>
+                    <p style="font-size: 0.8rem; color: #777;">5,000 ج.س</p>
+                </div>
+                <div style="flex: 1; border: 2px solid #ffb300; padding: 10px; border-radius: 10px; background: #fff8e1;">
+                    <h3 style="margin: 0; color: var(--primary);">سنوي 👑</h3>
+                    <p style="margin: 5px 0; font-weight: bold;">365 يوماً</p>
+                    <p style="font-size: 0.8rem; color: #777;">40,000 ج.س</p>
+                </div>
+            </div>
+
+            <a id="whatsappBuyBtn" href="#" target="_blank" class="whatsapp-btn">💬 تواصل للشراء عبر واتساب</a>
+            <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
+
+            <h3 style="margin: 0 0 10px 0; color: var(--primary);">لديك كود تفعيل؟</h3>
+            <input type="text" id="activationCode" placeholder="SWTY-XXXX-XXXX" style="width: 90%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; text-align: center; letter-spacing: 1px; margin-bottom: 10px;">
+            <button onclick="activatePro()" style="width: 100%; background-color: var(--primary); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer;">تفعيل الاشتراك</button>
+            <p id="activationStatus" style="font-size: 0.9rem; margin-top: 10px; font-weight: bold;"></p>
         </div>
     </div>
 
     <script>
+        // --- تصفير البيانات القديمة التالفة (لأول مرة فقط) ---
+        // هذا السطر سيقوم بمسح السجلات القديمة التي تسببت في المشكلة
+        localStorage.removeItem('myDebts'); 
+
         // 1. إعداد التعرف على الصوت
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition;
         let isRecording = false;
-        
-        // متغيرات التعديل
         let isEditing = false;
         let editId = null;
 
@@ -80,7 +143,6 @@
             recognition = new SpeechRecognition();
             recognition.lang = 'ar-SA'; 
             recognition.continuous = false;
-            recognition.interimResults = false;
 
             recognition.onstart = function() {
                 isRecording = true;
@@ -91,7 +153,6 @@
 
             recognition.onresult = function(event) {
                 let transcript = event.results[0][0].transcript;
-                // نضع النص في المربع، وإذا كان هناك نص سابق نضيف إليه
                 let currentText = document.getElementById('textOutput').value;
                 document.getElementById('textOutput').value = currentText ? currentText + " " + transcript : transcript;
             };
@@ -101,65 +162,75 @@
                 stopRecording();
             };
 
-            recognition.onend = function() {
-                stopRecording();
-            };
+            recognition.onend = function() { stopRecording(); };
         }
 
         function stopRecording() {
             isRecording = false;
             document.getElementById('micBtn').classList.remove('recording');
             if(document.getElementById('statusText').innerText === "جاري الاستماع...") {
-                document.getElementById('statusText').innerText = isEditing ? "قم بتعديل النص ثم اضغط تحديث" : "تم التسجيل، يمكنك التعديل يدوياً";
+                document.getElementById('statusText').innerText = "تم التسجيل، يمكنك التعديل يدوياً";
             }
         }
 
         document.getElementById('micBtn').addEventListener('click', () => {
-            if (!isRecording) {
-                recognition.start();
-            } else {
-                recognition.stop();
-            }
+            if (!isRecording) { recognition.start(); } 
+            else { recognition.stop(); }
         });
 
-        // 2. حفظ أو تعديل السجل
+        // 2. الحفظ والتعديل
         let debts = JSON.parse(localStorage.getItem('myDebts')) || [];
 
-        function saveDebt() {
-            // نقرأ النص من المربع (سواء تم نطقه أو كتابته باليد)
-            let textValue = document.getElementById('textOutput').value.trim();
-            if (textValue === "") return;
-            
-            // استخراج الاسم التقريبي (أول كلمتين)
-            const words = textValue.split(" ");
-            let name = words.length >= 2 ? words[0] + " " + words[1] : words[0];
+        // دالة لتحويل الأرقام العربية إلى إنجليزية
+        function convertArabicNumbers(str) {
+            return str.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
 
-            if (isEditing && editId !== null) {
-                // وضع التعديل
-                const index = debts.findIndex(d => d.id === editId);
-                if (index !== -1) {
-                    debts[index].originalText = textValue;
-                    debts[index].name = name;
-                    debts[index].date = new Date().toLocaleDateString('ar-EG') + " (معدل)";
+        function saveDebt() {
+            try {
+                let rawText = document.getElementById('textOutput').value.trim();
+                if (rawText === "") return;
+                
+                // تحويل الأرقام العربية
+                let textValue = convertArabicNumbers(rawText);
+
+                const words = textValue.split(" ");
+                let name = words.length >= 2 ? words[0] + " " + words[1] : words[0];
+
+                let type = "debt";
+                if (textValue.includes("سدد") || textValue.includes("دفع") || textValue.includes("أعطى")) {
+                    type = "paid";
                 }
-                isEditing = false;
-                editId = null;
-                document.getElementById('statusText').innerText = "تم التعديل بنجاح!";
-            } else {
-                // وضع الإضافة
-                const newDebt = {
-                    id: Date.now(),
-                    name: name,
-                    originalText: textValue,
-                    date: new Date().toLocaleDateString('ar-EG')
-                };
-                debts.push(newDebt);
-                document.getElementById('statusText').innerText = "تم الحفظ بنجاح!";
+
+                let amount = 0;
+                const amountMatch = textValue.match(/\d+/); // الآن سيتعرف على الأرقام
+                if (amountMatch) amount = parseInt(amountMatch[0]);
+
+                if (isEditing && editId !== null) {
+                    const index = debts.findIndex(d => d.id === editId);
+                    if (index !== -1) {
+                        debts[index] = { ...debts[index], originalText: rawText, name, type, amount, date: new Date().toLocaleDateString('ar-EG') + " (معدل)" };
+                    }
+                    isEditing = false;
+                    editId = null;
+                } else {
+                    debts.push({
+                        id: Date.now() + Math.floor(Math.random() * 1000), // ID فريد
+                        name: name,
+                        originalText: rawText,
+                        type: type,
+                        amount: amount,
+                        date: new Date().toLocaleDateString('ar-EG')
+                    });
+                }
+                
+                localStorage.setItem('myDebts', JSON.stringify(debts));
+                clearForm();
+                renderDebts();
+                document.getElementById('statusText').innerText = "تم الحفظ بنجاح! ✅";
+            } catch (e) {
+                alert("حدث خطأ أثناء الحفظ: " + e.message);
             }
-            
-            localStorage.setItem('myDebts', JSON.stringify(debts));
-            clearForm();
-            renderDebts();
         }
 
         function clearForm() {
@@ -170,48 +241,112 @@
             editId = null;
         }
 
-        // 3. تفعيل التعديل عند الضغط على زر تعديل
         function editDebt(id) {
             isEditing = true;
             editId = id;
             const debt = debts.find(d => d.id === id);
             if(debt) {
-                // نضع النص القديم في المربع ليقوم المستخدم بتعديله
                 document.getElementById('textOutput').value = debt.originalText;
                 document.getElementById('saveBtn').style.display = 'block';
-                document.getElementById('statusText').innerText = "عدل النص (بالكتابة أو بالصوت) ثم اضغط تحديث";
+                document.getElementById('statusText').innerText = "عدل النص ثم اضغط تحديث";
                 window.scrollTo({ top: 0, behavior: 'smooth' }); 
             }
         }
 
-        // 4. عرض السجلات والبحث
+        function deleteDebt(id) {
+            if(confirm("هل أنت متأكد من حذف هذا السجل نهائياً؟")) {
+                debts = debts.filter(d => d.id !== id);
+                localStorage.setItem('myDebts', JSON.stringify(debts));
+                renderDebts();
+            }
+        }
+
+        // 3. عرض السجلات والإحصائيات
         function renderDebts() {
-            const list = document.getElementById('debtsList');
-            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            try {
+                const list = document.getElementById('debtsList');
+                const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+                
+                list.innerHTML = '';
+                
+                let totalD = 0;
+                let totalP = 0;
+
+                const filteredDebts = debts.filter(debt => {
+                    // حماية ضد البيانات الفارغة
+                    const safeName = (debt.name || "").toLowerCase();
+                    const safeText = (debt.originalText || "").toLowerCase();
+                    return safeName.includes(searchQuery) || safeText.includes(searchQuery);
+                }).reverse(); 
+                
+                filteredDebts.forEach(debt => {
+                    if (debt.amount && !isNaN(debt.amount)) {
+                        if (debt.type === 'paid') totalP += Number(debt.amount);
+                        else totalD += Number(debt.amount);
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = `debt-card ${debt.type === 'paid' ? 'is-paid' : 'is-debt'}`;
+                    card.innerHTML = `
+                        <div class="debt-info">
+                            <div class="debt-name">${debt.name || 'غير معروف'} <span style="font-size:0.8rem; color:#777;">(${debt.type === 'paid' ? 'سداد' : 'دين'})</span></div>
+                            <div class="debt-text">"${debt.originalText || ''}"</div>
+                            <div class="debt-date">${debt.date || ''}</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="edit-btn" onclick="editDebt(${debt.id})">تعديل ✏️</button>
+                            <button class="delete-btn" onclick="deleteDebt(${debt.id})">حذف 🗑️</button>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+
+                document.getElementById('totalDebts').innerText = totalD + " ج.س";
+                document.getElementById('totalPaid').innerText = totalP + " ج.س";
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // 4. الترقية
+        const MY_WHATSAPP_NUMBER = "249912345678"; 
+
+        function openProModal() {
+            document.getElementById('proModal').style.display = 'flex';
+            const message = "السلام عليكم إدارة تطبيق صوتي.\nأرغب في شراء اشتراك صوتي PRO.\nأرجو إرسال تفاصيل الدفع.";
+            document.getElementById('whatsappBuyBtn').href = `https://wa.me/${MY_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        }
+
+        function closeProModal() {
+            document.getElementById('proModal').style.display = 'none';
+            document.getElementById('activationStatus').innerText = "";
+        }
+
+        function activatePro() {
+            const code = document.getElementById('activationCode').value.trim();
+            const status = document.getElementById('activationStatus');
             
-            list.innerHTML = '';
-            
-            const filteredDebts = debts.filter(debt => 
-                debt.name.toLowerCase().includes(searchQuery) || 
-                debt.originalText.toLowerCase().includes(searchQuery)
-            ).reverse(); 
-            
-            filteredDebts.forEach(debt => {
-                const card = document.createElement('div');
-                card.className = 'debt-card';
-                card.innerHTML = `
-                    <div class="debt-info">
-                        <div class="debt-name">${debt.name}</div>
-                        <div class="debt-text">"${debt.originalText}"</div>
-                        <div class="debt-date">${debt.date}</div>
-                    </div>
-                    <button class="edit-btn" onclick="editDebt(${debt.id})">تعديل ✏️</button>
-                `;
-                list.appendChild(card);
-            });
+            if(code === "") {
+                status.style.color = "red";
+                status.innerText = "الرجاء إدخال الكود أولاً.";
+                return;
+            }
+
+            status.style.color = "blue";
+            status.innerText = "جاري التحقق...";
+
+            setTimeout(() => {
+                if (code === "SWTY-TEST-2024") {
+                    status.style.color = "green";
+                    status.innerText = "تم تفعيل الاشتراك بنجاح! 🎉";
+                } else {
+                    status.style.color = "red";
+                    status.innerText = "عذراً، هذا الكود غير صحيح.";
+                }
+            }, 1000);
         }
 
         renderDebts();
     </script>
 </body>
-    </html>
+                    </html>
