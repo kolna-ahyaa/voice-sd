@@ -198,8 +198,8 @@ html
                 let name = words.length >= 2 ? words[0] + " " + words[1] : words[0];
 
                 let type = "debt";
-                if (textValue.includes("سدد") || textValue.includes("دفع") || textValue.includes("أعطى")) {
-                    type = "paid";
+                if (textValue.includes("سدد") || textValue.includes("تسديد") || textValue.includes("التسديد") || textValue.includes("سداد") || textValue.includes("دفع") || textValue.includes("أعطى") || textValue.includes("اعطى")) {
+                type = "paid";
                 }
 
                 let amount = 0;
